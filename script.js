@@ -171,7 +171,7 @@ $(document).ready(function () {
     download: true,
     header: true,
     skipEmptyLines: true,
-    complete: function(results) {
+    complete: function (results) {
       // Armazena os dados retornados na variável global
       dadosPlanilha = results.data;
 
@@ -191,7 +191,7 @@ $(document).ready(function () {
       // Atualiza o Select2 para mostrar as opções
       selectCilindro.trigger('change.select2');
     },
-    error: function(err) {
+    error: function (err) {
       console.error('Erro ao carregar dados CSV:', err);
     }
   });
@@ -769,8 +769,8 @@ $(document).ready(function () {
       ];
 
       const cilindrosEspecialSai = [
-        "BSAI32SG", "BSAI40SG", "BSAI50SG", "BSAI63SG", "BSAI80SG", 
-        "BSAI100SG", "BSAI125S", "SAI32SNG", "SAI40SNG", "SAI50SNG", 
+        "BSAI32SG", "BSAI40SG", "BSAI50SG", "BSAI63SG", "BSAI80SG",
+        "BSAI100SG", "BSAI125S", "SAI32SNG", "SAI40SNG", "SAI50SNG",
         "SAI63SNG", "SAI80SNG", "SAI100SNG", "SAI125SNG", "SAI160SNG", "SAI200SNG"
       ];
 
@@ -1154,11 +1154,28 @@ $(document).ready(function () {
       if (cilindroSelecionado.startsWith("SAI") && cilindroSelecionado !== "SAI160SNG") {
         $('#haste-passante').addClass('hidden');
       }
+
+      if (cilindroSelecionado === "CCMB25L-M") {
+        const itemAtual = dadosPlanilha.find(d => d.cilindro === cilindroSelecionado);
+        const novaRT = (itemAtual && itemAtual.medidartaced) ? itemAtual.medidartaced : "M8x1,25 X 19mm";
+        $('#input-medida-rosca-traseira').val(novaRT);
+        $('#input-medida-rosca-traseira-ccb').val(novaRT);
+        if (itemAtual) {
+          if (itemAtual.medidaRTpassante) $('#input-medida-rosca-traseira-passante').val(itemAtual.medidaRTpassante);
+          if (itemAtual.imgpassante) $('#imagem-haste-passante').attr('src', itemAtual.imgpassante);
+        }
+      }
     } else {
       // Quando DESMARCADO, SEMPRE restaura os campos para o padrão (independente do cilindro atual)
       $('#haste-passante').addClass('hidden');
       $('#imgrebaixoTccmb').removeClass('hidden');
       $('#tabelaRebaixoTccmb').removeClass('hidden');
+
+      const itemAtual = dadosPlanilha.find(d => d.cilindro === cilindroSelecionado);
+      if (itemAtual) {
+        $('#input-medida-rosca-traseira').val(itemAtual.medidaRT || '');
+        $('#input-medida-rosca-traseira-ccb').val(itemAtual.medidaRT || '');
+      }
 
       // Restaura elementos da haste padrão
       $('#imagem-haste').removeClass('hidden');
@@ -1244,8 +1261,12 @@ function calcular() {
     // --- Cálculo ---
     let medidaBase = item.medidacorte;
     const isPassante = $('#versaoPassante').is(':checked');
-    if (isPassante && item.cortepassanteace && (cilindroSelecionado.startsWith("CDVU") || cilindroSelecionado.startsWith("ACE"))) {
-      medidaBase = item.cortepassanteace;
+    if (isPassante && (cilindroSelecionado === "CCMB25L-M" || cilindroSelecionado.startsWith("CDVU") || cilindroSelecionado.startsWith("ACE"))) {
+      if (item.cortepassanteace) {
+        medidaBase = item.cortepassanteace;
+      } else if (cilindroSelecionado === "CCMB25L-M") {
+        medidaBase = "55,50mm";
+      }
     }
     const medidaOriginalStr = String(medidaBase).replace(',', '.').replace('mm', '').trim();
     const medidaOriginal = parseFloat(medidaOriginalStr) || 0;
@@ -1338,14 +1359,14 @@ function calcularRosca() {
     // Calcula para o ACED (Passante da linha ACE)
     const medidaRDAced_texto = item.medidardacedb || '';
     const medidaCRDAced_base_str = item.medidaCRDacedb || '0';
-    
+
     // Se existir configuração para ACED, calcula e atualiza
     if (medidaRDAced_texto !== '' || medidaCRDAced_base_str !== '0') {
       const valorBaseCRDAced = parseFloat(medidaCRDAced_base_str) || 0;
       const unidadeCRDAced = medidaCRDAced_base_str.replace(/[0-9.,]/g, '');
-      
+
       const valorFinalCRDAced = valorBaseCRDAced + prolongamentoPR;
-      
+
       const roscaFinalStringAced = `${medidaRDAced_texto}${valorFinalCRDAced}${unidadeCRDAced}`.trim();
       $('#input-medida-rosca-dianteira-aced').val(roscaFinalStringAced);
     }
