@@ -771,7 +771,8 @@ $(document).ready(function () {
       const cilindrosEspecialSai = [
         "BSAI32SG", "BSAI40SG", "BSAI50SG", "BSAI63SG", "BSAI80SG",
         "BSAI100SG", "BSAI125S", "SAI32SNG", "SAI40SNG", "SAI50SNG",
-        "SAI63SNG", "SAI80SNG", "SAI100SNG", "SAI125SNG", "SAI160SNG", "SAI200SNG"
+        "SAI63SNG", "SAI80SNG", "SAI100SNG", "SAI125SNG", "SAI160SNG", "SAI200SNG",
+        "SGC160SNG"
       ];
 
       const observacao = $("#obs-avanco-retorno");
